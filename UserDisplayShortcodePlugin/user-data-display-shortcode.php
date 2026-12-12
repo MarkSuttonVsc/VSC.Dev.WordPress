@@ -5,8 +5,9 @@ Text Identifier: user-data-display-shortcode
 Custom Post Type: None
 Plugin URI: 
 Description: A short code to display the string value of a given field for the current user data. E.g. [current-user-data fieldname="first_name"]
-Version: 1.3  
-Version Notes: Plugin (PCP) Checked for WordPress 7.0.3, using database cache for improved performance.
+Version: 1.4 
+Version Date: 2026-12-11
+Version Notes: Plugin (PCP) Checked for WordPress 7.0.3, using database cache for improved performance. Does not support PMS fields any more.
 Requires at least: 7.0
 Requires PHP: 8.0
 Author: Mark D Sutton
@@ -36,38 +37,6 @@ if (!defined('ABSPATH')) exit; // Exit if accessed directly
 
 add_shortcode('current-user-data', 'shortcode_output');
 
-function get_pms_field($fieldname, $user_id)
-{
-    global $wpdb;
-    $obj = [];
-    //this custom query has been formatted as one line to pass PCP checks
-    //using $wpdb->prepare to prevent SQL injection
-    //using $wpdb->wp_cache_get to utilize caching
-
-    $cacheKey = "pms_field_{$fieldname}_{$user_id}";
-    $results = $wpdb->wp_cache_get($cacheKey);
-    if ($results === false) {
-        $results = $wpdb->get_var($wpdb->prepare(
-            "SELECT %s FROM {$wpdb->prefix}pms_member_subscriptions 
-            INNER JOIN {$wpdb->prefix}posts 
-              ON ({$wpdb->prefix}posts.id = {$wpdb->prefix}pms_member_subscriptions.subscription_plan_id) 
-            WHERE {$wpdb->prefix}pms_member_subscriptions.user_id = %s",
-              $fieldname, $user_id), ARRAY_N);
-        $wpdb->wp_cache_set($cacheKey, $results);
-    }
-
-    //returns an array (rows, cols)
-    foreach ($results as $row) {
-        $obj = $row;
-        break;
-    }
-    foreach ($obj as $col_value) {
-        return $col_value;
-    }
-    return "*** No value found ***";
-
-}
-
 function shortcode_output($atts, $content = NULL)
 {
     $user_id = get_current_user_id();
@@ -88,21 +57,10 @@ function shortcode_output($atts, $content = NULL)
             $comma_list = implode(', ', $meta);
             return $comma_list;
         }
-    } else {
-        if ($fieldname == "status" || $fieldname == "expiration_date" || $fieldname == "post_title") {
-            $pms = get_pms_field($fieldname, $user_id);
-            if ($fieldname == "expiration_date") {
-                //format date
-                $datetime = date_create($pms);
-                return date_format($datetime, "d M Y");
-            }
-            return esc_html($pms);
-        } else {
+    } 
+    else {
             return "*** Field name is not supported ***" . $fieldname;
-        }
     }
 }
-
-
 
 //no closing tag in plugin file!

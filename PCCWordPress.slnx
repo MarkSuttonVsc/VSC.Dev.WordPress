@@ -16,6 +16,11 @@
     <File Path="RacingFleetReport/readme.txt" />
     <File Path="RacingFleetReport/uninstall.php" />
   </Folder>
+  <Folder Name="/SubscriptionTablePlugin/">
+    <File Path="SubscriptionTablePlugin/readme.txt" />
+    <File Path="SubscriptionTablePlugin/subscription-table-shortcode.php" />
+    <File Path="SubscriptionTablePlugin/uninstall.php" />
+  </Folder>
   <Folder Name="/SubscriptionTotalsPlugin/">
     <File Path="SubscriptionTotalsPlugin/readme.txt" />
     <File Path="SubscriptionTotalsPlugin/subscription-totals-report.php" />
