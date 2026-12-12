@@ -67,13 +67,12 @@ function pms_shortcode_output()
 
     $results = get_pms_fields($user_id);
     $content = '';
-    if (is_countable($results)) {
-        
+    if (is_countable($results) && count($results) > 0) {
         $content .= "<table class='pcc-pms-table'>";
         $content .= '<thead><tr><th>Subscription</th><th>Expires</th></thead>';
         $content .= "<tbody>";
 
-        
+
         for ($i = 0; $i < count($results); $i++) {
             $content .= "<tr><td>" . esc_html($results[$i]->post_title) . "</td><td>";
             $expirationDate = !empty($results[$i]->expiration_date) ? (new DateTimeImmutable($results[$i]->expiration_date))->format('d/m/Y') : '';
@@ -81,8 +80,10 @@ function pms_shortcode_output()
         }
         $content .= "</tbody>";
         $content .= "</table>";
-    } 
-    
+    } else {
+        $content .= "<div class='pcc-pms-not-valid-member'>Not a Member</div>";
+    }
+
 
     return $content;
 }
